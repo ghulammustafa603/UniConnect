@@ -14,6 +14,17 @@
             <div class="alert alert-success rounded-pill px-4 shadow-sm fw-bold"><i class="bi bi-check-circle me-1"></i> {{ session('success') }}</div>
         @endif
 
+        <div class="glass-card p-4 mb-4">
+            <form action="{{ route('forum.index') }}" method="GET" class="row g-2">
+                <div class="col-md-10">
+                    <input type="text" name="search" class="form-control form-control-lg border-primary shadow-sm" placeholder="Fuzzy Search discussions by category or keywords..." value="{{ request('search') }}">
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary-custom w-100 h-100 fw-bold">Search</button>
+                </div>
+            </form>
+        </div>
+
         <div class="d-flex justify-content-between align-items-center mb-4">
             <h5 class="fw-bold text-secondary mb-0">Recent Discussions</h5>
             <a href="{{ route('forum.create') }}" class="btn btn-primary-custom px-4 fw-bold shadow-sm rounded-pill">
@@ -28,6 +39,7 @@
                         <span class="badge bg-light text-dark border border-secondary rounded-pill fw-semibold me-2 px-3">{{ $post->category }}</span>
                         <small class="text-muted"><i class="bi bi-clock me-1"></i>{{ \Carbon\Carbon::parse($post->created_at)->diffForHumans() }}</small>
                     </div>
+                    <x-shortlist-button :model="$post" />
                 </div>
                 
                 <p class="mt-3 mb-3 text-dark">{{ Str::limit($post->content, 200) }}</p>
@@ -53,7 +65,7 @@
         @endforelse
 
         <div class="mt-4 d-flex justify-content-center">
-            {{ $posts->links('pagination::bootstrap-5') }}
+            {{ $posts->withQueryString()->links('pagination::bootstrap-5') }}
         </div>
     </div>
 </div>

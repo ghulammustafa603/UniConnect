@@ -19,6 +19,7 @@ class Scholarship extends Model
         'degree_level',
         'eligibility_criteria',
         'deadline',
+        'source',
     ];
 
     public function university()
@@ -29,5 +30,10 @@ class Scholarship extends Model
     public function applications()
     {
         return $this->hasMany(Application::class, 'scholarship_id', 'scholarship_id');
+    }
+
+    public function shortlists()
+    {
+        return $this->morphMany(Shortlist::class, 'shortlistable', 'shortlistable_type', 'shortlistable_id', 'scholarship_id');
     }
 }

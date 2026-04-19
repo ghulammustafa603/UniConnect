@@ -42,8 +42,7 @@ class UniversityService
                     'country' => $item['country'],
                     'website' => isset($item['web_pages'][0]) ? $item['web_pages'][0] : 'N/A',
                     'ranking' => rand(1, 500), 
-                    'programs' => 'Computer Science, Business Administration, Engineering',
-                    'tuition_fee' => rand(5000, 30000)
+                    'programs' => 'Computer Science, Business Administration, Engineering'
                 ]
             );
 

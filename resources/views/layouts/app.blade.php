@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>UniConnect</title>
+    <!-- CSRF Token -->
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <!-- Bootstrap CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- Google Fonts -->
@@ -72,7 +74,7 @@
 <body class="d-flex flex-column min-vh-100">
     <nav class="navbar navbar-expand-lg navbar-dark mb-5 sticky-top">
         <div class="container">
-            <a class="navbar-brand d-flex align-items-center" href="{{ route('dashboard') }}">
+            <a class="navbar-brand d-flex align-items-center" href="{{ url('/') }}">
                 <i class="bi bi-mortarboard-fill me-2 fs-3"></i>
                 <span class="fs-4 fw-bold">UniConnect</span>
             </a>
@@ -82,21 +84,23 @@
             
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-                    <li class="nav-item">
-                        <a class="nav-link {{ request()->routeIs('dashboard') ? 'active fw-bold' : '' }}" href="{{ route('dashboard') }}">Dashboard</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link {{ request()->routeIs('universities.*') ? 'active fw-bold' : '' }}" href="{{ route('universities.index') }}">Universities</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link {{ request()->routeIs('scholarships.*') ? 'active fw-bold' : '' }}" href="{{ route('scholarships.index') }}">Scholarships</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link {{ request()->routeIs('scholarships.eligibility') ? 'active fw-bold' : '' }}" href="{{ route('scholarships.eligibility') }}">Eligibility Checker</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link {{ request()->routeIs('forum.*') ? 'active fw-bold' : '' }}" href="{{ route('forum.index') }}">Community Forum</a>
-                    </li>
+                    @auth
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('dashboard') ? 'active fw-bold' : '' }}" href="{{ route('dashboard') }}">Dashboard</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('universities.*') ? 'active fw-bold' : '' }}" href="{{ route('universities.index') }}">Universities</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('scholarships.*') ? 'active fw-bold' : '' }}" href="{{ route('scholarships.index') }}">Scholarships</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('scholarships.eligibility') ? 'active fw-bold' : '' }}" href="{{ route('scholarships.eligibility') }}">Eligibility Checker</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('forum.*') ? 'active fw-bold' : '' }}" href="{{ route('forum.index') }}">Community Forum</a>
+                        </li>
+                    @endauth
                     @auth
                         @if(Auth::user()->role == 'Admin')
                         <li class="nav-item">
@@ -119,8 +123,9 @@
                                 <li><a class="dropdown-item" href="{{ route('applications.index') }}"><i class="bi bi-file-earmark-text me-2"></i>My Applications</a></li>
                                 @endif
                                 @if(Auth::user()->role == 'Admin')
-                                <li><a class="dropdown-item" href="{{ route('admin.applications.index') }}"><i class="bi bi-file-earmark-check me-2"></i>Manage Applications</a></li>
                                 @endif
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item text-primary" href="{{ route('shortlist.index') }}"><i class="bi bi-bookmark-heart me-2"></i>My Shortlist</a></li>
                                 <li><hr class="dropdown-divider"></li>
                                 <li>
                                     <form method="POST" action="{{ route('logout') }}">

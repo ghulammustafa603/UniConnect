@@ -11,7 +11,10 @@
     <!-- Scholarship Details -->
     <div class="col-md-7 mb-4">
         <div class="glass-card p-5 h-100">
-            <h2 class="fw-bold text-primary mb-2">{{ $scholarship->title }}</h2>
+            <div class="d-flex justify-content-between align-items-start mb-2">
+                <h2 class="fw-bold text-primary">{{ $scholarship->title }}</h2>
+                <x-shortlist-button :model="$scholarship" />
+            </div>
             <div class="d-flex align-items-center mb-4">
                 <h5 class="text-secondary fw-semibold mb-0 me-3"><i class="bi bi-bank me-2 text-primary"></i>{{ $scholarship->university->name ?? 'Unknown' }}</h5>
                 <span class="badge @if($scholarship->degree_level == 'Bachelor') bg-primary @elseif($scholarship->degree_level == 'Master') bg-success @else bg-dark @endif rounded-pill px-3 py-2">

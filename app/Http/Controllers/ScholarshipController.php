@@ -13,6 +13,17 @@ class ScholarshipController extends Controller
     {
         $query = Scholarship::with('university');
 
+        // Typo-Tolerant, Fuzzy Search Logic
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $wildcardSearch = '%' . str_replace(' ', '%', $search) . '%';
+            
+            $query->where(function($q) use ($search, $wildcardSearch) {
+                $q->where('title', 'like', $wildcardSearch)
+                  ->orWhereRaw('SOUNDEX(title) = SOUNDEX(?)', [$search]);
+            });
+        }
+
         // New Dropdown Logic: Fetch distinct countries via University model
         $countries = \App\Models\University::distinct()->orderBy('country')->pluck('country');
 
@@ -40,28 +51,88 @@ class ScholarshipController extends Controller
         return view('scholarships.index', compact('scholarships', 'countries'));
     }
 
-    public function eligibility(EligibilityChecker $checker)
+    public function eligibility(Request $request)
     {
         $user = Auth::user();
-        $scholarships = Scholarship::with('university')->get();
-        $matches = [];
+        $search = $request->input('search');
 
-        foreach ($scholarships as $scholarship) {
-            $result = $checker->evaluate($user, $scholarship);
-            if ($result['score'] > 0) {
-                $matches[] = [
-                    'scholarship' => $scholarship,
-                    'result' => $result
-                ];
-            }
+        // 1. Query & Evaluate Scholarships
+        $scholarshipQuery = Scholarship::with('university');
+        if ($search) {
+            $scholarshipQuery->where('title', 'like', '%' . $search . '%');
         }
+        
+        $scholarships = $scholarshipQuery->get()->map(function ($scholarship) use ($user) {
+            $report = ['status' => true, 'reasons' => []];
 
-        // Sort by score descending
-        usort($matches, function ($a, $b) {
-            return $b['result']['score'] <=> $a['result']['score'];
+            // Gate 1: Institution
+            $isGlobalHec = ($scholarship->university && stripos($scholarship->university->name, 'HEC') !== false) || 
+                           ($scholarship->university && stripos($scholarship->university->name, 'Higher Education Commission') !== false);
+            
+            if (!$isGlobalHec && $scholarship->university_id != null && $scholarship->university_id != $user->university_id) {
+                $report['status'] = false;
+                $uniName = $scholarship->university->name ?? 'another university';
+                $report['reasons'][] = "This grant is exclusive to students of {$uniName}.";
+            }
+
+            // Gate 2: Department
+            $userDept = $user->department ?? $user->program_interest ?? '';
+            $scholarDept = $scholarship->department ?? $scholarship->eligibility_criteria ?? '';
+            
+            if (!empty(trim($scholarDept)) && strtolower(trim($scholarDept)) !== 'all') {
+                // If user dept is empty OR neither string maps within the other
+                if (empty($userDept) || (stripos(trim($userDept), trim($scholarDept)) === false && stripos(trim($scholarDept), trim($userDept)) === false)) {
+                    $report['status'] = false;
+                    $report['reasons'][] = "Requires enrollment in the {$scholarDept} department.";
+                }
+            }
+
+            // Gate 3: CGPA (safely bypassed if null on the scholarship table)
+            if (!empty($scholarship->min_cgpa)) {
+                if ($user->cgpa === null) {
+                    $report['status'] = false;
+                    $report['reasons'][] = "Please update your CGPA in your profile to check eligibility.";
+                } elseif ($user->cgpa < $scholarship->min_cgpa) {
+                    $report['status'] = false;
+                    $report['reasons'][] = "Requires a minimum CGPA of {$scholarship->min_cgpa}.";
+                }
+            }
+
+            // Gate 4: Income (safely bypassed if null on the scholarship table)
+            if (!empty($scholarship->max_income)) {
+                if ($user->family_income === null) {
+                    $report['status'] = false;
+                    $report['reasons'][] = "Please update your Family Income in your profile to check eligibility.";
+                } elseif ($user->family_income > $scholarship->max_income) {
+                    $report['status'] = false;
+                    $report['reasons'][] = "Requires a maximum family income of Rs. {$scholarship->max_income}.";
+                }
+            }
+
+            $scholarship->eligibility_report = $report;
+            // Optional: Maintain `is_eligible` flat mapped boolean so universities layout doesn't crash if shared
+            $scholarship->is_eligible = $report['status'];
+
+            return $scholarship;
         });
 
-        return view('scholarships.eligibility', compact('matches', 'user'));
+        // 2. Query & Evaluate Universities
+        $uniQuery = \App\Models\University::query();
+        if ($search) {
+            $uniQuery->where('name', 'like', '%' . $search . '%');
+        }
+        
+        $universities = $uniQuery->get()->map(function ($uni) use ($user) {
+            $userDept = $user->department ?? $user->program_interest ?? '';
+            $uni->is_eligible = false;
+            
+            if (!empty($userDept) && !empty($uni->programs) && stripos($uni->programs, trim($userDept)) !== false) {
+                $uni->is_eligible = true;
+            }
+            return $uni;
+        });
+
+        return view('scholarships.eligibility', compact('scholarships', 'universities', 'user', 'search'));
     }
 
     public function show($id, EligibilityChecker $checker)

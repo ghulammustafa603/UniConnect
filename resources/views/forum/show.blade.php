@@ -20,22 +20,26 @@
                     <small class="text-muted ms-2">{{ \Carbon\Carbon::parse($post->created_at)->format('M d, Y h:i A') }}</small>
                 </div>
                 
-                @if(Auth::user()->user_id == $post->user_id || Auth::user()->role == 'Admin')
-                <div class="dropdown">
-                    <button class="btn btn-sm btn-light rounded-circle" type="button" data-bs-toggle="dropdown"><i class="bi bi-three-dots-vertical"></i></button>
-                    <ul class="dropdown-menu dropdown-menu-end shadow border-0">
-                        @if(Auth::user()->user_id == $post->user_id)
-                        <li><a class="dropdown-item" href="javascript:void(0)" data-bs-toggle="modal" data-bs-target="#editPostModal"><i class="bi bi-pencil me-2 text-warning"></i>Edit</a></li>
-                        @endif
-                        <li>
-                            <form action="{{ route('forum.destroy', $post->post_id) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete this post?');">
-                                @csrf @method('DELETE')
-                                <button type="submit" class="dropdown-item text-danger"><i class="bi bi-trash me-2"></i>Delete</button>
-                            </form>
-                        </li>
-                    </ul>
+                <div class="d-flex align-items-center">
+                    <x-shortlist-button :model="$post" />
+                    
+                    @if(Auth::user()->user_id == $post->user_id || Auth::user()->role == 'Admin')
+                    <div class="dropdown ms-2">
+                        <button class="btn btn-sm btn-light rounded-circle" type="button" data-bs-toggle="dropdown"><i class="bi bi-three-dots-vertical"></i></button>
+                        <ul class="dropdown-menu dropdown-menu-end shadow border-0">
+                            @if(Auth::user()->user_id == $post->user_id)
+                            <li><a class="dropdown-item" href="javascript:void(0)" data-bs-toggle="modal" data-bs-target="#editPostModal"><i class="bi bi-pencil me-2 text-warning"></i>Edit</a></li>
+                            @endif
+                            <li>
+                                <form action="{{ route('forum.destroy', $post->post_id) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete this post?');">
+                                    @csrf @method('DELETE')
+                                    <button type="submit" class="dropdown-item text-danger"><i class="bi bi-trash me-2"></i>Delete</button>
+                                </form>
+                            </li>
+                        </ul>
+                    </div>
+                    @endif
                 </div>
-                @endif
             </div>
             
             <p class="mt-4 mb-2 lh-lg text-dark fw-medium" style="white-space: pre-line;">{{ $post->content }}</p>

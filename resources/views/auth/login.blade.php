@@ -27,7 +27,10 @@
                 </div>
 
                 <div class="mb-4">
-                    <label class="form-label fw-semibold text-secondary">Password</label>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <label class="form-label fw-semibold text-secondary mb-0">Password</label>
+                        <a href="{{ route('password.request') }}" class="text-decoration-none small fw-bold text-primary">Forgot Password?</a>
+                    </div>
                     <input type="password" name="password" class="form-control form-control-lg bg-light" required>
                 </div>
 

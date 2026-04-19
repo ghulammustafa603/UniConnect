@@ -57,6 +57,36 @@
                     </div>
                 </div>
 
+                <div class="row mb-4">
+                    <div class="col-md-4 mb-3 mb-md-0">
+                        <label class="form-label fw-bold text-secondary">Current CGPA</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-white border-end-0"><i class="bi bi-mortarboard-fill text-muted"></i></span>
+                            <input type="number" step="0.01" max="4.00" name="cgpa" class="form-control border-start-0 bg-white" value="{{ old('cgpa', $user->cgpa) }}" placeholder="e.g. 3.50">
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3 mb-md-0">
+                        <label class="form-label fw-bold text-secondary">Annual Family Income ($)</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-white border-end-0"><i class="bi bi-wallet2 text-muted"></i></span>
+                            <input type="number" name="family_income" class="form-control border-start-0 bg-white" value="{{ old('family_income', $user->family_income) }}" placeholder="e.g. 50000">
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold text-secondary">Current University</label>
+                        <div class="input-group mb-1">
+                            <span class="input-group-text bg-white border-end-0"><i class="bi bi-bank text-muted"></i></span>
+                            <select name="university_id" class="form-select border-start-0 bg-white">
+                                <option value="">-- Other / Not Currently Studying --</option>
+                                @foreach($universities as $uni)
+                                    <option value="{{ $uni->university_id }}" @if(old('university_id', $user->university_id) == $uni->university_id) selected @endif>{{ $uni->name }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <small class="text-muted" style="font-size: 0.75rem;">If your university is not listed, simply select 'Other'.</small>
+                    </div>
+                </div>
+
                 <div class="mb-5">
                     <label class="form-label fw-bold text-secondary">Your Bio / Background</label>
                     <textarea name="bio" class="form-control bg-white" rows="5" placeholder="Tell us about your educational background and goals...">{{ old('bio', $user->bio) }}</textarea>

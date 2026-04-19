@@ -13,6 +13,7 @@ use App\Http\Controllers\Admin\AdminUniversityController;
 use App\Http\Controllers\Admin\AdminScholarshipController;
 use App\Http\Controllers\Admin\AdminApplicationController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ShortlistController;
 
 use App\Models\University;
 use App\Models\Scholarship;
@@ -32,6 +33,12 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [AuthController::class, 'login']);
     Route::get('/register', [AuthController::class, 'showRegistrationForm'])->name('register');
     Route::post('/register', [AuthController::class, 'register']);
+
+    // Password Reset Routes
+    Route::get('/forgot-password', [App\Http\Controllers\Auth\ForgotPasswordController::class, 'showLinkRequestForm'])->name('password.request');
+    Route::post('/forgot-password', [App\Http\Controllers\Auth\ForgotPasswordController::class, 'sendResetLinkEmail'])->name('password.email');
+    Route::get('/reset-password/{token}', [App\Http\Controllers\Auth\ResetPasswordController::class, 'showResetForm'])->name('password.reset');
+    Route::post('/reset-password', [App\Http\Controllers\Auth\ResetPasswordController::class, 'reset'])->name('password.update');
 });
 
 Route::middleware('auth')->group(function () {
@@ -41,6 +48,10 @@ Route::middleware('auth')->group(function () {
     // Profile Management
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
+
+    // Shortlist Feature
+    Route::post('/shortlist/toggle', [ShortlistController::class, 'toggle'])->name('shortlist.toggle');
+    Route::get('/my-shortlist', [ShortlistController::class, 'index'])->name('shortlist.index');
 
     Route::get('/universities', [UniversityController::class, 'index'])->name('universities.index');
     Route::get('/eligibility', [ScholarshipController::class, 'eligibility'])->name('scholarships.eligibility');
@@ -64,7 +75,7 @@ Route::middleware('auth')->group(function () {
     Route::delete('/forum/reply/{id}', [ForumController::class, 'destroyReply'])->name('forum.reply.destroy');
 
     // Chatbot Agent
-    Route::post('/chatbot/message', [ChatbotController::class, 'message'])->name('chatbot.message');
+    Route::post('/chatbot/send', [ChatbotController::class, 'message'])->name('chatbot.message');
 
     // Phase 7: Protected Admin Panel Routes
     Route::middleware('role:Admin')->prefix('admin')->name('admin.')->group(function () {

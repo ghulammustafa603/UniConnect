@@ -7,6 +7,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Facades\Mail;
+use App\Mail\WelcomeEmail;
 
 class AuthController extends Controller
 {
@@ -62,6 +64,8 @@ class AuthController extends Controller
             'program_interest' => $request->program_interest,
             'bio' => $request->bio,
         ]);
+
+        Mail::to($user->email)->send(new WelcomeEmail($user));
 
         Auth::login($user);
 

@@ -11,6 +11,10 @@
     <div class="col-12 mb-5">
         <div class="glass-card p-4">
             <form action="{{ route('scholarships.index') }}" method="GET" class="row g-3 align-items-end">
+                <div class="col-md-12 mb-2">
+                    <label class="form-label text-secondary fw-semibold"><i class="bi bi-search"></i> Search Scholarship Title</label>
+                    <input type="text" name="search" class="form-control form-control-lg border-warning shadow-sm" placeholder="e.g. HEC Indigenous, Fulbright..." value="{{ request('search') }}">
+                </div>
                 <div class="col-md-4">
                     <label class="form-label text-secondary fw-semibold">Minimum Amount ($)</label>
                     <input type="number" name="amount_min" class="form-control" placeholder="e.g. 5000" value="{{ request('amount_min') }}">
@@ -49,15 +53,18 @@
     @forelse($scholarships as $scholarship)
         <div class="col-md-6 mb-4">
             <div class="glass-card h-100 p-4 border-start border-4 border-warning position-relative overflow-hidden transition hover-shadow">
-                <div class="d-flex align-items-center mb-3">
-                    <div class="rounded-circle d-flex align-items-center justify-content-center me-3 shadow-sm"
-                         style="height: 50px; width: 50px; background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);">
-                         <i class="bi bi-award text-warning fs-3"></i>
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <div class="d-flex align-items-center">
+                        <div class="rounded-circle d-flex align-items-center justify-content-center me-3 shadow-sm"
+                             style="height: 50px; width: 50px; background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);">
+                             <i class="bi bi-award text-warning fs-3"></i>
+                        </div>
+                        <div>
+                            <h5 class="fw-bold mb-0 pe-4">{{ $scholarship->title }}</h5>
+                            <h6 class="text-primary fw-semibold mb-0 small"><i class="bi bi-building me-1"></i> {{ $scholarship->university->name ?? 'Unknown' }}</h6>
+                        </div>
                     </div>
-                    <div>
-                        <h5 class="fw-bold mb-0 pe-4">{{ $scholarship->title }}</h5>
-                        <h6 class="text-primary fw-semibold mb-0 small"><i class="bi bi-building me-1"></i> {{ $scholarship->university->name ?? 'Unknown' }}</h6>
-                    </div>
+                    <x-shortlist-button :model="$scholarship" />
                 </div>
                 
                 <p class="text-muted small mb-3 flex-grow-1">

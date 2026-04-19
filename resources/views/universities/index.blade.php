@@ -11,6 +11,10 @@
     <div class="col-12 mb-5">
         <div class="glass-card p-4">
             <form action="{{ route('universities.index') }}" method="GET" class="row g-3 align-items-end">
+                <div class="col-md-12 mb-2">
+                    <label class="form-label text-secondary fw-semibold"><i class="bi bi-search"></i> Search University Name</label>
+                    <input type="text" name="search" class="form-control form-control-lg border-primary shadow-sm" placeholder="e.g. Sukkur IBA, MIT, Oxford..." value="{{ request('search') }}">
+                </div>
                 <div class="col-md-4">
                     <label class="form-label text-secondary fw-semibold">Country</label>
                     <select name="country" class="form-select bg-light shadow-sm">
@@ -48,12 +52,14 @@
                     <i class="bi bi-bank text-primary fs-2"></i>
                 </div>
                 <div class="mb-auto">
-                    <h5 class="fw-bold text-primary mb-1">{{ $uni->name }}</h5>
+                    <div class="d-flex justify-content-between align-items-start">
+                        <h5 class="fw-bold text-primary mb-1">{{ $uni->name }}</h5>
+                        <x-shortlist-button :model="$uni" />
+                    </div>
                     <p class="text-muted small mb-2"><i class="bi bi-geo-alt-fill text-danger me-1"></i> {{ $uni->country }}</p>
                     
                     <div class="mt-3 mb-3 d-flex flex-wrap gap-2">
                         <span class="badge bg-success rounded-pill">Rank: {{ $uni->ranking }}</span>
-                        <span class="badge bg-light text-dark border border-secondary rounded-pill">Fee: ${{ number_format($uni->tuition_fee) }}</span>
                     </div>
                 </div>
                 <div class="mt-3">

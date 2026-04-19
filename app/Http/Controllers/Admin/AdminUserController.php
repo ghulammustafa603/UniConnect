@@ -8,28 +8,23 @@ use Illuminate\Http\Request;
 
 class AdminUserController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        // View all users except oneself to prevent accidental self-lockout
-        $users = User::where('user_id', '!=', auth()->user()->user_id)->paginate(20);
-        return view('admin.users.index', compact('users'));
+        $search = $request->input('search');
+        $query = User::where('user_id', '!=', auth()->user()->user_id);
+
+        if ($search) {
+            $query->where(function($q) use ($search) {
+                $q->where('name', 'LIKE', "%{$search}%")
+                  ->orWhere('email', 'LIKE', "%{$search}%");
+            });
+        }
+
+        $users = $query->paginate(20)->withQueryString();
+        return view('admin.users.index', compact('users', 'search'));
     }
 
-    public function update(Request $request, $id)
-    {
-        $request->validate([
-            'role' => 'required|in:Student,Alumni,Admin',
-        ]);
 
-        $user = User::findOrFail($id);
-        
-        // Security constraint: We ONLY allow updating the role. Password and email remain locked.
-        $user->update([
-            'role' => $request->role,
-        ]);
-
-        return back()->with('success', "User ({$user->name}) role updated to {$request->role}.");
-    }
 
     public function destroy($id)
     {

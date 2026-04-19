@@ -18,7 +18,22 @@ class ForumController extends Controller
      */
     public function index()
     {
-        $posts = Post::with(['user'])->orderBy('created_at', 'desc')->paginate(10);
+        $query = Post::with(['user'])->orderBy('created_at', 'desc');
+
+        // Typo-Tolerant, Fuzzy Search Logic
+        if (request()->filled('search')) {
+            $search = request('search');
+            $wildcardSearch = '%' . str_replace(' ', '%', $search) . '%';
+            
+            $query->where(function($q) use ($search, $wildcardSearch) {
+                // Using category and content for forum search
+                $q->where('category', 'like', $wildcardSearch)
+                  ->orWhere('content', 'like', $wildcardSearch)
+                  ->orWhereRaw('SOUNDEX(category) = SOUNDEX(?)', [$search]);
+            });
+        }
+
+        $posts = $query->paginate(10);
         return view('forum.index', compact('posts'));
     }
 

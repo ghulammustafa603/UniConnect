@@ -20,6 +20,9 @@ class User extends Authenticatable
         'country',
         'program_interest',
         'degree_level',
+        'cgpa',
+        'family_income',
+        'university_id',
         'bio',
     ];
 
@@ -50,5 +53,23 @@ class User extends Authenticatable
     public function chatbotLogs()
     {
         return $this->hasMany(ChatbotLog::class, 'user_id', 'user_id');
+    }
+
+    public function shortlists()
+    {
+        return $this->hasMany(Shortlist::class, 'user_id', 'user_id');
+    }
+
+    public function hasShortlisted($model)
+    {
+        return $this->shortlists()
+            ->where('shortlistable_id', $model->getKey())
+            ->where('shortlistable_type', get_class($model))
+            ->exists();
+    }
+
+    public function university()
+    {
+        return $this->belongsTo(University::class, 'university_id', 'university_id');
     }
 }

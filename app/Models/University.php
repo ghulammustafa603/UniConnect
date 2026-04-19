@@ -17,12 +17,16 @@ class University extends Model
         'country',
         'ranking',
         'programs',
-        'tuition_fee',
         'website',
     ];
 
     public function scholarships()
     {
         return $this->hasMany(Scholarship::class, 'university_id', 'university_id');
+    }
+
+    public function shortlists()
+    {
+        return $this->morphMany(Shortlist::class, 'shortlistable', 'shortlistable_type', 'shortlistable_id', 'university_id');
     }
 }

@@ -4,16 +4,54 @@
 <div class="row mb-4">
     <div class="col-12 d-flex justify-content-between align-items-center">
         <h3 class="fw-bold text-success"><i class="bi bi-currency-dollar me-2"></i>Scholarship Orchestration</h3>
-        <div>
-            <form action="{{ route('admin.scholarships.sync') }}" method="POST" class="d-inline border-end pe-3 me-2">
-                @csrf
-                <button type="submit" class="btn btn-warning btn-sm fw-bold text-dark shadow-sm"><i class="bi bi-cloud-arrow-down-fill me-1"></i> Trigger Global Sync</button>
-            </form>
+        <div class="d-flex align-items-center">
             <button class="btn btn-success btn-sm fw-bold shadow-sm" data-bs-toggle="modal" data-bs-target="#createScholarshipModal">
                 <i class="bi bi-plus-lg me-1"></i> Appoint New Scholarship
             </button>
         </div>
     </div>
+</div>
+
+<div class="glass-card p-4 mb-4 border-start border-4 border-success shadow-sm bg-white">
+    <form method="GET" action="{{ route('admin.scholarships.index') }}" class="row g-3 align-items-end">
+        <div class="col-md-3">
+            <label class="form-label fw-bold small text-secondary">Scholarship Title</label>
+            <div class="input-group input-group-sm">
+                <span class="input-group-text bg-white border-success"><i class="bi bi-search text-success"></i></span>
+                <input type="text" name="search" class="form-control border-success" placeholder="Search title or tags..." value="{{ request('search') }}">
+            </div>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label fw-bold small text-secondary">Country</label>
+            <select name="country" class="form-select form-select-sm border-success">
+                <option value="">All Countries</option>
+                @foreach($countries as $c)
+                    <option value="{{ $c }}" {{ request('country') == $c ? 'selected' : '' }}>{{ $c }}</option>
+                @endforeach
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label fw-bold small text-secondary">Min Funding ($)</label>
+            <input type="number" name="amount_min" class="form-control form-control-sm border-success" placeholder="e.g. 5000" value="{{ request('amount_min') }}">
+        </div>
+        <div class="col-md-2">
+            <label class="form-label fw-bold small text-secondary">Degree Level</label>
+            <select name="degree_level" class="form-select form-select-sm border-success">
+                <option value="">All Levels</option>
+                <option value="Undergraduate" {{ request('degree_level') == 'Undergraduate' ? 'selected' : '' }}>Undergraduate</option>
+                <option value="Postgraduate" {{ request('degree_level') == 'Postgraduate' ? 'selected' : '' }}>Postgraduate</option>
+                <option value="PHD" {{ request('degree_level') == 'PHD' ? 'selected' : '' }}>PHD</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <label class="form-label fw-bold small text-secondary">Deadline Before</label>
+            <input type="date" name="deadline_before" class="form-control form-control-sm border-success" value="{{ request('deadline_before') }}">
+        </div>
+        <div class="col-md-1 d-flex flex-column gap-2 justify-content-end">
+            <button type="submit" class="btn btn-success btn-sm fw-bold rounded-pill shadow-sm">Filter</button>
+            <a href="{{ route('admin.scholarships.index') }}" class="btn btn-outline-secondary btn-sm rounded-pill shadow-sm">Reset</a>
+        </div>
+    </form>
 </div>
 
 @if(session('success'))

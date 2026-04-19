@@ -19,6 +19,17 @@ class UniversityController extends Controller
     {
         $query = University::query();
 
+        // Typo-Tolerant, Fuzzy Search Logic
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $wildcardSearch = '%' . str_replace(' ', '%', $search) . '%';
+            
+            $query->where(function($q) use ($search, $wildcardSearch) {
+                $q->where('name', 'like', $wildcardSearch)
+                  ->orWhereRaw('SOUNDEX(name) = SOUNDEX(?)', [$search]);
+            });
+        }
+
         // New Dropdown Logic: Fetch distinct countries for filtering
         $countries = University::distinct()->orderBy('country')->pluck('country');
 

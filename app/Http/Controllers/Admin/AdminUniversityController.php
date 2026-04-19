@@ -12,10 +12,36 @@ use Illuminate\Support\Facades\Log;
 
 class AdminUniversityController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $universities = University::paginate(20);
-        return view('admin.universities.index', compact('universities'));
+        $search = $request->input('search');
+        $query = University::query();
+
+        // Standard Search
+        if ($search) {
+            $query->where(function($q) use ($search) {
+                $q->where('name', 'LIKE', "%{$search}%")
+                  ->orWhere('country', 'LIKE', "%{$search}%");
+            });
+        }
+
+        // Advanced Filters (Matching Normal User)
+        if ($request->filled('country')) {
+            $query->where('country', $request->country);
+        }
+
+        if ($request->filled('program')) {
+            $query->where('programs', 'like', '%' . $request->program . '%');
+        }
+
+        if ($request->filled('ranking_max')) {
+            $query->where('ranking', '<=', $request->ranking_max);
+        }
+
+        $countries = University::distinct()->orderBy('country')->pluck('country');
+        $universities = $query->paginate(20)->withQueryString();
+
+        return view('admin.universities.index', compact('universities', 'search', 'countries'));
     }
 
     public function store(Request $request)
@@ -25,7 +51,6 @@ class AdminUniversityController extends Controller
             'country' => 'required|string|max:100',
             'ranking' => 'required|integer',
             'programs' => 'required|string',
-            'tuition_fee' => 'required|numeric',
             'website' => 'required|url',
         ]);
 
@@ -44,7 +69,6 @@ class AdminUniversityController extends Controller
             'country' => 'required|string|max:100',
             'ranking' => 'required|integer',
             'programs' => 'required|string',
-            'tuition_fee' => 'required|numeric',
             'website' => 'required|url',
         ]);
 

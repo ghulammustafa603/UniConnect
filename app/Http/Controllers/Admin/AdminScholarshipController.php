@@ -29,12 +29,42 @@ class AdminScholarshipController extends Controller
         return back()->with('success', "Successfully synchronized {$count} global scholarship programs into the system.");
     }
 
-    public function index()
+    public function index(Request $request)
     {
-        $scholarships = Scholarship::with('university')->paginate(20);
+        $search = $request->input('search');
+        $query = Scholarship::with('university');
+
+        if ($search) {
+            $query->where('title', 'LIKE', "%{$search}%")
+                  ->orWhereHas('university', function($q) use ($search) {
+                      $q->where('name', 'LIKE', "%{$search}%");
+                  });
+        }
+
+        // Advanced Filters (Matching Normal User)
+        if ($request->filled('amount_min')) {
+            $query->where('amount', '>=', $request->amount_min);
+        }
+
+        if ($request->filled('country')) {
+            $query->whereHas('university', function($q) use ($request) {
+                $q->where('country', $request->country);
+            });
+        }
+
+        if ($request->filled('degree_level')) {
+            $query->where('degree_level', $request->degree_level);
+        }
+
+        if ($request->filled('deadline_before')) {
+            $query->where('deadline', '<=', $request->deadline_before);
+        }
+
+        $scholarships = $query->paginate(20)->withQueryString();
+        $countries = \App\Models\University::distinct()->orderBy('country')->pluck('country');
         $universities = University::all(['university_id', 'name']); // For the create dropdown
         
-        return view('admin.scholarships.index', compact('scholarships', 'universities'));
+        return view('admin.scholarships.index', compact('scholarships', 'universities', 'search', 'countries'));
     }
 
     public function store(Request $request)

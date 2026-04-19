@@ -28,4 +28,9 @@ class Post extends Model
     {
         return $this->hasMany(Reply::class, 'post_id', 'post_id');
     }
+
+    public function shortlists()
+    {
+        return $this->morphMany(Shortlist::class, 'shortlistable', 'shortlistable_type', 'shortlistable_id', 'post_id');
+    }
 }
